@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Idea Board</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .modal-body::-webkit-scrollbar { width: 8px; }
+        .modal-body::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        .modal-body::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        .modal-body::-webkit-scrollbar-thumb:hover { background: #555; }
+        .modal-animate { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+    <!-- Main Container -->
+    <div class="container mx-auto p-4 md:p-8">
+
+        <!-- Header -->
+        <header class="flex flex-wrap justify-between items-center mb-8 gap-4">
+            <div>
+                <h1 class="text-4xl font-bold text-gray-800">Project Idea Board</h1>
+                <p class="text-gray-600">Discover, collaborate, and innovate.</p>
+            </div>
+            <!-- UPDATED: Button Group -->
+            <div class="flex gap-4">
+                <button id="addUserBtn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                    Add User
+                </button>
+                <button id="submitIdeaBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-transform transform hover:scale-105">
+                    Submit Idea
+                </button>
+            </div>
+        </header>
+
+        <!-- Idea Cards Grid -->
+        <main id="idea-board" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Idea cards will be inserted here by JavaScript -->
+        </main>
+
+    </div>
+
+    <!-- MODALS SECTION -->
+
+    <!-- NEW: Add User Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-lg modal-animate">
+            <h2 class="text-2xl font-bold mb-6">Create a New User</h2>
+            <form id="userForm">
+                <div class="mb-4">
+                    <label for="userName" class="block text-gray-700 font-medium mb-2">Full Name</label>
+                    <input type="text" id="userName" name="name" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="userEmail" class="block text-gray-700 font-medium mb-2">Email Address</label>
+                    <input type="email" id="userEmail" name="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="userContact" class="block text-gray-700 font-medium mb-2">Contact No. (Optional)</label>
+                    <input type="text" id="userContact" name="contactNo" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" id="closeUserModal" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg">Cancel</button>
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Submit Idea Modal -->
+    <div id="submitModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl p-8 w-full max-w-lg modal-animate">
+            <h2 class="text-2xl font-bold mb-6">Submit a New Idea</h2>
+            <form id="ideaForm">
+                <div class="mb-4">
+                    <label for="title" class="block text-gray-700 font-medium mb-2">Title</label>
+                    <input type="text" id="title" name="title" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="description" class="block text-gray-700 font-medium mb-2">Description</label>
+                    <textarea id="description" name="description" rows="4" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required></textarea>
+                </div>
+                 <div class="mb-4">
+                    <label for="category" class="block text-gray-700 font-medium mb-2">Category</label>
+                    <input type="text" id="category" name="category" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="e.g., Web, AI, IoT" required>
+                </div>
+                <div class="mb-6">
+                    <label for="user" class="block text-gray-700 font-medium mb-2">Submitted By</label>
+                    <select id="user" name="user" class="w-full px-4 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <!-- User options will be dynamically loaded here -->
+                    </select>
+                </div>
+                <div class="flex justify-end gap-4">
+                    <button type="button" id="closeSubmitModal" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg">Cancel</button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Details Modal -->
+    <div id="detailsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-2xl flex flex-col modal-animate" style="height: 90vh; max-height: 700px;">
+            <div class="p-6 border-b">
+                <h2 id="modalTitle" class="text-3xl font-bold text-gray-800"></h2>
+                <p class="text-gray-600">Submitted by <span id="modalUser" class="font-semibold"></span></p>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow modal-body">
+                <p id="modalDescription" class="text-gray-700 mb-6"></p>
+                <h3 class="text-xl font-bold text-gray-800 mb-4 border-t pt-4">Comments</h3>
+                <div id="modalComments" class="space-y-4"></div>
+                 <form id="commentForm" class="mt-6">
+                    <h4 class="font-bold mb-2">Add a Comment</h4>
+                     <div class="mb-4">
+                        <label for="commentUser" class="block text-gray-700 text-sm font-medium mb-2">Comment As</label>
+                        <select id="commentUser" name="commentUser" class="w-full px-4 py-2 border rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" required></select>
+                    </div>
+                    <textarea id="commentContent" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" placeholder="Write your comment..." required></textarea>
+                    <button type="submit" class="mt-2 bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg">Post Comment</button>
+                </form>
+            </div>
+            <div class="p-4 bg-gray-50 rounded-b-lg flex justify-between items-center">
+                 <button id="modalUpvoteBtn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                    Upvote (<span id="modalUpvotes">0</span>)
+                </button>
+                <button type="button" id="closeDetailsModal" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8081/api';
+
+        // --- DOM Elements ---
+        const ideaBoard = document.getElementById('idea-board');
+        const submitModal = document.getElementById('submitModal');
+        const detailsModal = document.getElementById('detailsModal');
+        const addUserModal = document.getElementById('addUserModal'); // NEW
+        const ideaForm = document.getElementById('ideaForm');
+        const commentForm = document.getElementById('commentForm');
+        const userForm = document.getElementById('userForm'); // NEW
+        
+        // --- Functions ---
+        
+        async function fetchAndRenderIdeas() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/ideas`);
+                if (!response.ok) throw new Error('Network response was not ok');
+                const ideas = await response.json();
+
+                ideaBoard.innerHTML = '';
+                ideas.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                ideas.forEach(idea => {
+                    const card = createIdeaCard(idea);
+                    ideaBoard.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Failed to fetch ideas:', error);
+                ideaBoard.innerHTML = '<p class="text-red-500 col-span-full">Failed to load ideas. Is the backend server running?</p>';
+            }
+        }
+
+        function createIdeaCard(idea) {
+            const card = document.createElement('div');
+            card.className = 'bg-white rounded-lg shadow-lg p-6 flex flex-col justify-between cursor-pointer transition-transform transform hover:-translate-y-1';
+            card.dataset.ideaId = idea.ideaId;
+
+            card.innerHTML = `
+                <div>
+                    <span class="inline-block bg-blue-200 text-blue-800 text-xs px-2 py-1 rounded-full uppercase font-semibold tracking-wide">${idea.category || 'General'}</span>
+                    <h3 class="text-2xl font-bold mt-2 mb-2 text-gray-800">${idea.title}</h3>
+                    <p class="text-gray-600 truncate">${idea.description}</p>
+                </div>
+                <div class="flex justify-between items-center mt-4 pt-4 border-t">
+                    <p class="text-sm text-gray-500">By ${idea.user ? idea.user.name : 'Unknown'}</p>
+                    <div class="flex items-center gap-2 text-green-600 font-semibold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path></svg>
+                        <span>${idea.upvotes}</span>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => showDetailsModal(idea.ideaId));
+            return card;
+        }
+        
+        async function populateUserDropdowns() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`);
+                const users = await response.json();
+                const userSelect = document.getElementById('user');
+                const commentUserSelect = document.getElementById('commentUser');
+                
+                // Remember the currently selected value if it exists
+                const previouslySelectedUser = userSelect.value;
+
+                userSelect.innerHTML = '<option value="" disabled selected>Select a user</option>';
+                commentUserSelect.innerHTML = '';
+
+                if (users.length === 0) {
+                     userSelect.innerHTML = '<option value="" disabled selected>No users found. Please add a user.</option>';
+                } else {
+                    users.forEach(user => {
+                        const option = `<option value="${user.userId}">${user.name}</option>`;
+                        userSelect.innerHTML += option;
+                        commentUserSelect.innerHTML += option;
+                    });
+                }
+                
+                // Restore selection if possible
+                if(previouslySelectedUser) {
+                    userSelect.value = previouslySelectedUser;
+                }
+
+            } catch (error) {
+                console.error('Failed to fetch users:', error);
+            }
+        }
+
+        async function showDetailsModal(ideaId) {
+             try {
+                const response = await fetch(`${API_BASE_URL}/ideas/${ideaId}`);
+                if (!response.ok) throw new Error('Idea not found');
+                const idea = await response.json();
+
+                document.getElementById('modalTitle').textContent = idea.title;
+                document.getElementById('modalUser').textContent = idea.user ? idea.user.name : 'Unknown';
+                document.getElementById('modalDescription').textContent = idea.description;
+                document.getElementById('modalUpvotes').textContent = idea.upvotes;
+                
+                const commentsContainer = document.getElementById('modalComments');
+                commentsContainer.innerHTML = '';
+                if (idea.comments && idea.comments.length > 0) {
+                    idea.comments.forEach(comment => {
+                        const commentEl = document.createElement('div');
+                        commentEl.className = 'bg-gray-100 p-3 rounded-lg';
+                        commentEl.innerHTML = `
+                            <p class="text-gray-800">${comment.content}</p>
+                            <p class="text-xs text-gray-500 mt-1">- ${comment.user ? comment.user.name : 'Unknown'}</p>
+                        `;
+                        commentsContainer.appendChild(commentEl);
+                    });
+                } else {
+                    commentsContainer.innerHTML = '<p class="text-gray-500">No comments yet.</p>';
+                }
+                
+                document.getElementById('modalUpvoteBtn').dataset.ideaId = ideaId;
+                commentForm.dataset.ideaId = ideaId;
+
+                detailsModal.style.display = 'flex';
+            } catch (error) {
+                console.error('Failed to fetch idea details:', error);
+            }
+        }
+
+        // --- Event Listener Setup ---
+
+        // NEW: Open/Close Add User Modal
+        document.getElementById('addUserBtn').addEventListener('click', () => {
+            addUserModal.style.display = 'flex';
+        });
+        document.getElementById('closeUserModal').addEventListener('click', () => {
+            addUserModal.style.display = 'none';
+        });
+
+        // Open/Close Submit Idea Modal
+        document.getElementById('submitIdeaBtn').addEventListener('click', () => {
+            if (document.getElementById('user').options.length <= 1) {
+                alert('Please add a user before submitting an idea.');
+                return;
+            }
+            submitModal.style.display = 'flex';
+        });
+        document.getElementById('closeSubmitModal').addEventListener('click', () => {
+            submitModal.style.display = 'none';
+        });
+        
+        document.getElementById('closeDetailsModal').addEventListener('click', () => {
+            detailsModal.style.display = 'none';
+        });
+
+        // NEW: Handle User Form Submission
+        userForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(userForm);
+            const userData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                contactNo: formData.get('contactNo'),
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                if (!response.ok) throw new Error('Failed to create user');
+                
+                userForm.reset();
+                addUserModal.style.display = 'none';
+                await populateUserDropdowns(); // Refresh the user lists immediately
+                alert('User created successfully!');
+
+            } catch (error) {
+                console.error('User creation error:', error);
+                alert('Could not create user. Please check if the email is already taken.');
+            }
+        });
+
+        ideaForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(ideaForm);
+            const ideaData = {
+                title: formData.get('title'),
+                description: formData.get('description'),
+                category: formData.get('category'),
+                user: { userId: parseInt(formData.get('user')) }
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/ideas`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(ideaData)
+                });
+                if (!response.ok) throw new Error('Failed to submit idea');
+                
+                ideaForm.reset();
+                submitModal.style.display = 'none';
+                fetchAndRenderIdeas();
+            } catch (error) {
+                console.error('Submission error:', error);
+                alert('Could not submit idea. Please check the console for details.');
+            }
+        });
+        
+        document.getElementById('modalUpvoteBtn').addEventListener('click', async (e) => {
+            const ideaId = e.currentTarget.dataset.ideaId;
+            try {
+                const response = await fetch(`${API_BASE_URL}/ideas/${ideaId}/upvote`, {
+                    method: 'PUT'
+                });
+                if (!response.ok) throw new Error('Failed to upvote');
+                
+                const updatedIdea = await response.json();
+                document.getElementById('modalUpvotes').textContent = updatedIdea.upvotes;
+                fetchAndRenderIdeas();
+            } catch(error) {
+                console.error('Upvote error:', error);
+                alert('Could not upvote idea.');
+            }
+        });
+
+        commentForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const ideaId = e.currentTarget.dataset.ideaId;
+            const content = document.getElementById('commentContent').value;
+            const userId = document.getElementById('commentUser').value;
+
+            const commentData = {
+                content: content,
+                user: { userId: parseInt(userId) }
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/ideas/${ideaId}/comments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(commentData)
+                });
+
+                if (!response.ok) throw new Error('Failed to post comment');
+                
+                commentForm.reset();
+                showDetailsModal(ideaId); // Refresh the modal to show the new comment
+            } catch (error) {
+                console.error('Comment submission error:', error);
+                alert('Could not post comment.');
+            }
+        });
+        
+        // --- Initial Application Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAndRenderIdeas();
+            populateUserDropdowns();
+        });
+
+    </script>
+</body>
+</html>
